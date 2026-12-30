@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>약봉투 찰칵</title>
+<meta name="claude:search" content="여러 병원에서 약을 받아 먹는 어르신과 보호자를 위한 AI 복약 비서 시제품 웹앱 Med-Lens예요. 약봉투 사진이나 샘플 약봉투를 넣으면 아침, 점심, 저녁에 먹을 약을 큰 글씨로 정리하고, 같은 종류 약 중복, 함께 먹으면 위험한 약, 피해야 할 음식과 술을 쉬운 말로 알려 주고 소리 내어 읽어 줘요. 복용 시간을 넣으면 그 시간에 소리와 큰 화면으로 알려 주는 알람도 있어요. 약국 봉투 같은 초록과 흰색의 큰 글씨 모바일 앱 화면이에요.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#08130e);--card:light-dark(#ffffff,#0f1f17);--soft:light-dark(#eefaf4,#122a1e);--ink:light-dark(#0b1510,#eef6f1);--mute:light-dark(#3f5148,#b3c6bb);
+--g:#00875a;--line:light-dark(#cfe6da,#24402f);--red:light-dark(#c4122f,#ff6b7d);--redbg:light-dark(#ffe9ec,#2c1015);--org:light-dark(#a14d00,#ffb066);--orgbg:light-dark(#fff3e3,#2b1d0c);--pink:#ffd6e0;
+--fs:20px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+html.xl{--fs:24px}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:var(--fs)/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+header{background:var(--g);color:#fff;padding:18px max(16px,5vw) 20px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header h1{margin:0;font-size:clamp(34px,9vw,48px);line-height:1.05}
+header p{margin:6px 0 0;font-size:.85em;color:#e3f7ee;max-width:28em}
+.sz{min-height:48px;border-radius:12px;border:2px solid #fff;background:transparent;color:#fff;font-weight:700;padding:0 14px;font-size:.8em}
+main{max-width:720px;margin:0 auto;padding:16px}
+h2{font-size:1.25em;margin:0 0 10px;line-height:1.25}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;margin-bottom:16px}
+button,label.btn{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:4px solid #ff8a00;outline-offset:2px}
+.snap{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:84px;border:0;border-radius:18px;background:var(--g);color:#fff;font-size:1.2em;font-weight:700}
+.snap svg{width:36px;height:36px}
+.snap input{position:absolute;width:1px;height:1px;opacity:0}
+.or{text-align:center;color:var(--mute);font-size:.8em;margin:12px 0 8px}
+.bags{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bag{position:relative;min-height:112px;border-radius:14px;border:2px solid var(--line);background:var(--soft);padding:12px 12px 10px;text-align:left;font-size:.8em;line-height:1.3}
+.bag::before{content:"";position:absolute;left:12px;right:12px;top:0;height:8px;background:repeating-linear-gradient(90deg,var(--g) 0 8px,transparent 8px 14px);border-radius:0 0 4px 4px}
+.bag b{display:block;font-size:1.1em;margin:8px 0 2px}
+.bag .k{color:var(--mute)}
+.bag[aria-pressed=true]{border-color:var(--g);background:light-dark(#d6f3e5,#18402c)}
+.bag[aria-pressed=true] .k::after{content:" · 넣었어요";color:var(--g);font-weight:700}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.btn2{flex:1 1 160px;min-height:56px;border-radius:14px;border:2px solid var(--g);background:transparent;color:var(--g);font-weight:700;font-size:.9em}
+:root[data-theme=dark] .btn2{color:#5fd6a3;border-color:#5fd6a3}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn2{color:#5fd6a3;border-color:#5fd6a3}}
+.scan{display:none;align-items:center;gap:12px;margin-top:12px;font-weight:700;color:var(--g)}
+.scan.on{display:flex}
+.scan i{width:26px;height:26px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--g)}
+@media(prefers-reduced-motion:no-preference){.scan i{animation:r 1s linear infinite}@keyframes r{to{transform:rotate(1turn)}}}
+.msg{font-size:.8em;color:var(--mute);margin:10px 0 0}
+.say{display:inline-flex;align-items:center;gap:8px;min-height:52px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);padding:0 18px;font-weight:700;font-size:.85em}
+.say svg{width:24px;height:24px}
+.say[hidden]{display:none}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.hd h2{margin:0}
+.alert{border-radius:14px;padding:14px;margin-top:10px}
+.alert.r{background:var(--redbg);border-left:8px solid var(--red)}
+.alert.o{background:var(--orgbg);border-left:8px solid var(--org)}
+.alert b{display:block;font-size:1.05em;line-height:1.3}
+.alert.r b{color:var(--red)}.alert.o b{color:var(--org)}
+.alert p{margin:6px 0 0;font-size:.85em}
+.slot{border-top:2px solid var(--line);padding:12px 0}
+.slot:first-of-type{border-top:0;padding-top:0}
+.slot h3{margin:0 0 6px;font-size:1.1em;display:flex;align-items:center;gap:10px}
+.slot h3 span{font-size:.7em;color:var(--mute);font-weight:400}
+.pill{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;min-height:64px;padding:8px 0}
+.pill input{width:32px;height:32px;accent-color:var(--g)}
+.pill .n{font-weight:700;line-height:1.25}
+.pill .s{display:block;font-size:.75em;color:var(--mute);font-weight:400}
+.pill input:checked~span .n{text-decoration:line-through;color:var(--mute)}
+.empty{font-size:.9em;color:var(--mute);margin:0}
+.list{list-style:none;padding:0;margin:0}
+.list li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:.85em}
+.list li:first-child{border-top:0}
+.list button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;padding:0 12px;font-size:.8em}
+.al{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.al:first-of-type{border-top:0}
+.al b{font-size:1.05em}
+.al input[type=time]{font:inherit;font-size:.95em;min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 8px;width:7.2em}
+.al input[type=checkbox]{width:32px;height:32px;accent-color:var(--g)}
+.alstate{font-size:.85em;font-weight:700;margin:10px 0 0}
+.alstate.on{color:var(--g)}
+.ring{position:fixed;inset:0;z-index:20;background:var(--g);color:#fff;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:24px max(20px,6vw);overflow:auto}
+.ring[hidden]{display:none}
+.ring h2{font-size:clamp(32px,9vw,48px);line-height:1.15;margin:0}
+.ring ul{margin:0;padding-left:1.1em;font-size:1.1em}
+.ring button{min-height:64px;border-radius:16px;font-weight:700;font-size:1em;border:0}
+.ring .ok{background:#fff;color:#005c3d}
+.ring .later{background:transparent;border:3px solid #fff;color:#fff}
+@media(prefers-reduced-motion:no-preference){.ring.shake h2{animation:sh .6s ease-in-out 3}@keyframes sh{25%{transform:rotate(-2deg)}75%{transform:rotate(2deg)}}}
+footer{max-width:720px;margin:0 auto;padding:0 16px 28px;font-size:14px;color:var(--mute)}
+footer ul{padding-left:18px}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>약봉투 찰칵</h1>
+    <button class="sz" type="button" id="sz" aria-pressed="false">글씨 더 크게</button>
+  </div>
+  <p>Med-Lens · 여러 병원 약봉투를 찍으면 언제 무엇을 먹고, 무엇을 조심할지 큰 글씨와 목소리로 알려 주는 복약 비서</p>
+</header>
+
+<main>
+  <div class="card">
+    <label class="snap" for="photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="4"/></svg>약봉투 사진 찍기<input type="file" id="photo" accept="image/*" capture="environment"></label>
+    <p class="msg" id="photoMsg"></p>
+    <div class="or">또는 샘플 약봉투로 해 보기</div>
+    <div class="bags" id="bags"></div>
+    <div class="row"><button class="btn2" type="button" id="all">샘플 4개 한 번에 넣기</button><button class="btn2" type="button" id="reset">처음부터</button></div>
+    <div class="scan" id="scan" role="status"><i></i><span>AI가 약봉투를 읽고 있어요</span></div>
+  </div>
+
+  <div class="card" id="warnCard">
+    <div class="hd"><h2>꼭 조심하세요</h2><button class="say" type="button" id="sayWarn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>읽어 주기</button></div>
+    <div id="warns"><p class="empty">약봉투를 넣으면 여기에 주의할 점이 나와요.</p></div>
+  </div>
+
+  <div class="card">
+    <div class="hd"><h2>오늘 먹을 약</h2><button class="say" type="button" id="sayPlan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>읽어 주기</button></div>
+    <div id="plan"><p class="empty">아직 넣은 약이 없어요.</p></div>
+  </div>
+
+  <div class="card">
+    <h2>약 먹을 시간 알람</h2>
+    <p class="msg" style="margin-top:0">시간을 넣고 알람을 켜면 그 시간에 소리와 큰 화면, 목소리로 알려 드려요.</p>
+    <div id="alarms"></div>
+    <div class="row"><button class="btn2" type="button" id="alOn">알람 켜기</button><button class="btn2" type="button" id="alTest">지금 울려 보기</button></div>
+    <p class="alstate" id="alState"></p>
+    <p class="msg">이 화면을 열어 둔 동안 울려요. 화면을 닫으면 울리지 않아요.</p>
+  </div>
+
+  <div class="card">
+    <h2>넣은 약봉투</h2>
+    <ul class="list" id="mine"></ul>
+  </div>
+</main>
+
+<footer>
+  <p>시제품이에요. 샘플 약봉투의 병원, 환자, 처방은 모두 가상이에요. 약 정보는 약학정보원 등의 자료로 확인한 7가지 성분만 안내하고, 목록에 없는 약은 약사에게 확인하도록 안내해요. 이 체험판에서는 샘플 약봉투로 시연하고, 약을 끊거나 바꾸는 건 꼭 의사·약사와 상의해요.</p>
+  <ul>
+    <li>약학정보원 의약품 상세정보: 록소프로펜(와파린 병용 시 위장관 출혈 상승, 다른 소염진통제 병용 금지), 메트포르민(음주 피하기)</li>
+    <li>약학정보원 팜리뷰 「약과 자몽주스의 상호작용」(심바스타틴 혈중농도 9~15배, 암로디핀은 영향 적음), 「경구용 항응고제 I: Warfarin」(비타민K 섭취량 일정하게)</li>
+    <li>국민건강보험공단 자료(2025.6.): 10가지 이상 약을 60일 넘게 먹는 만성질환자 171만 7천여 명, 그중 65세 이상 80.6%</li>
+  </ul>
+</footer>
+
+<div class="ring" id="ring" role="alertdialog" aria-modal="true" aria-labelledby="ringT" hidden>
+  <h2 id="ringT"></h2>
+  <ul id="ringL"></ul>
+  <button class="ok" type="button" id="ringOk">다 먹었어요</button>
+  <button class="later" type="button" id="ringLater">10분 뒤에 다시 알려 주기</button>
+  <button class="later" type="button" id="ringOff">이번 알람 닫기</button>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+// 약학정보원 자료로 확인한 성분만 넣었어요.
+const DRUG={
+ amlo:{n:'혈압약',g:'암로디핀 5mg',cls:'혈압',food:[]},
+ simva:{n:'콜레스테롤 약',g:'심바스타틴 20mg',cls:'고지혈',food:['grape']},
+ metf:{n:'당뇨약',g:'메트포르민 500mg',cls:'당뇨',food:['alcohol'],tip:'밥과 함께 드세요'},
+ loxo:{n:'관절 진통제',g:'록소프로펜 60mg',cls:'nsaid',food:[],tip:'빈속에 드시지 마세요'},
+ reba:{n:'위 보호약',g:'레바미피드 100mg',cls:'위',food:[]},
+ warf:{n:'피 묽게 하는 약',g:'와파린 2mg',cls:'항응고',food:['vitk','alcohol'],tip:'매일 같은 시간에 드세요'},
+ ibu:{n:'감기 진통제',g:'이부프로펜 200mg',cls:'nsaid',food:[]}
+};
+const BAGS=[
+ {id:'b1',h:'하늘내과의원',k:'고혈압·당뇨·콜레스테롤',items:[['amlo',['아침']],['simva',['저녁']],['metf',['아침','저녁']]]},
+ {id:'b2',h:'튼튼정형외과',k:'무릎 통증',items:[['loxo',['아침','점심','저녁']],['reba',['아침','점심','저녁']]]},
+ {id:'b3',h:'바른심장내과',k:'부정맥 (심방세동)',items:[['warf',['저녁']]]},
+ {id:'b4',h:'동네 약국 감기약',k:'처방 없이 산 약',items:[['ibu',['아플 때']]]}
+];
+const SLOTS=[['아침','식후 30분'],['점심','식후 30분'],['저녁','식후 30분'],['아플 때','필요할 때만']];
+let st={bags:[],done:{},xl:false,photo:[],al:{'아침':{on:true,t:'08:30'},'점심':{on:true,t:'12:30'},'저녁':{on:true,t:'18:30'}},alOn:false,fired:{},snooze:null};
+const hot=window.claude&&window.claude.hot;
+
+function meds(){
+  const L=[];
+  st.bags.forEach(id=>{const b=BAGS.find(x=>x.id===id);b.items.forEach(([d,t])=>L.push({d,t,h:b.h}));});
+  st.photo.forEach(p=>L.push(p));
+  return L;
+}
+function warnings(L){
+  const W=[],has=d=>L.some(m=>m.d===d),nsaid=L.filter(m=>DRUG[m.d]&&DRUG[m.d].cls==='nsaid');
+  const names=a=>a.map(m=>DRUG[m.d].n+'('+m.h+')').join(', ');
+  if(has('warf')&&nsaid.length) W.push({c:'r',t:'피가 잘 안 멈출 수 있어요',p:'피 묽게 하는 약(와파린)과 진통제('+[...new Set(nsaid.map(m=>DRUG[m.d].g.split(' ')[0]))].join(', ')+')를 같이 드시면 위장 출혈 위험이 커져요. 진통제를 받은 병원과 약국에 와파린을 드신다고 꼭 말씀하세요.'});
+  const ud=[...new Set(nsaid.map(m=>m.d))];
+  if(ud.length>1) W.push({c:'r',t:'같은 종류 진통제가 겹쳐요',p:names(nsaid.filter((m,i,a)=>a.findIndex(x=>x.d===m.d)===i))+'는 모두 소염진통제예요. 함께 먹으면 부작용이 커져서 같이 드시면 안 돼요. 약사에게 하나만 드셔도 되는지 물어보세요.'});
+  if(has('simva')) W.push({c:'o',t:'자몽과 자몽주스는 피하세요',p:'콜레스테롤 약(심바스타틴)이 몸에 너무 많이 남을 수 있어요.'});
+  if(has('warf')) W.push({c:'o',t:'초록 채소는 매일 비슷한 양으로',p:'시금치, 브로콜리, 상추, 녹차를 갑자기 많이 먹거나 끊으면 피 묽게 하는 약의 효과가 달라져요. 잇몸 피나 검은 변이 보이면 바로 병원에 연락하세요.'});
+  if(has('metf')||has('warf')) W.push({c:'o',t:has('metf')?'술은 드시지 마세요':'술은 줄이세요',p:[has('metf')?'당뇨약(메트포르민)은 술과 만나면 위험한 산증이나 저혈당이 생길 수 있어요.':'',has('warf')?'피 묽게 하는 약을 드실 때 술을 많이 마시면 출혈 위험이 커져요.':''].filter(Boolean).join(' ')});
+  if(L.some(m=>!DRUG[m.d])) W.push({c:'o',t:'확인하지 못한 약이 있어요',p:'목록에 없는 약은 함께 먹어도 되는지 약사에게 꼭 물어보세요.'});
+  return W;
+}
+function renderBags(){
+  $('bags').innerHTML=BAGS.map(b=>'<button type="button" class="bag" data-b="'+b.id+'" aria-pressed="'+st.bags.includes(b.id)+'"><b>'+b.h+'</b><span class="k">'+b.k+'</span></button>').join('');
+}
+function render(){
+  document.documentElement.classList.toggle('xl',st.xl);
+  $('sz').setAttribute('aria-pressed',String(st.xl));$('sz').textContent=st.xl?'글씨 보통으로':'글씨 더 크게';
+  renderBags();
+  const L=meds(),W=warnings(L);
+  $('warns').innerHTML=W.length?W.map(w=>'<div class="alert '+w.c+'"><b></b><p></p></div>').join(''):'<p class="empty">'+(L.length?'지금 넣은 약에서는 따로 조심할 점이 없어요.':'약봉투를 넣으면 여기에 주의할 점이 나와요.')+'</p>';
+  $('warns').querySelectorAll('.alert').forEach((a,i)=>{a.querySelector('b').textContent=W[i].t;a.querySelector('p').textContent=W[i].p;});
+  if(!L.length){$('plan').innerHTML='<p class="empty">아직 넣은 약이 없어요.</p>';}
+  else{
+    const groups=SLOTS.map(([s,sub])=>({s,sub,m:L.filter(m=>m.t.includes(s))})).filter(g=>g.m.length);
+    $('plan').innerHTML=groups.map(g=>'<div class="slot"><h3>'+g.s+' <span>'+g.sub+' · '+g.m.length+'알</span></h3>'+g.m.map(m=>{const key=g.s+'|'+m.d+'|'+m.h;return '<label class="pill"><input type="checkbox" data-k="'+esc(key)+'"'+(st.done[key]?' checked':'')+'><span><span class="n"></span><span class="s"></span></span></label>';}).join('')+'</div>').join('');
+    let i=0;groups.forEach(g=>g.m.forEach(m=>{const el=$('plan').querySelectorAll('.pill')[i++],D=DRUG[m.d];el.querySelector('.n').textContent=D?D.n+' 1알':m.raw;el.querySelector('.s').textContent=(D?D.g+' · ':'')+m.h+(D&&D.tip?' · '+D.tip:'');}));
+  }
+  const bagsList=st.bags.map(id=>BAGS.find(b=>b.id===id).h).concat(st.photo.length?['사진으로 읽은 약 '+st.photo.length+'개']:[]);
+  $('mine').innerHTML=bagsList.length?bagsList.map((_,i)=>'<li><span></span><button type="button" data-rm="'+i+'">빼기</button></li>').join(''):'<li>아직 없어요.</li>';
+  $('mine').querySelectorAll('li span').forEach((s,i)=>s.textContent=bagsList[i]);
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function save(){try{localStorage.setItem('medlens',JSON.stringify({bags:st.bags,done:st.done,xl:st.xl,al:st.al,alOn:st.alOn,fired:st.fired}));}catch(e){}}
+
+function scanThen(fn){$('scan').classList.add('on');setTimeout(()=>{$('scan').classList.remove('on');fn();},1300);}
+$('bags').addEventListener('click',e=>{const b=e.target.closest('.bag');if(!b)return;const id=b.dataset.b;
+  if(st.bags.includes(id)){st.bags=st.bags.filter(x=>x!==id);render();save();return;}
+  scanThen(()=>{st.bags.push(id);render();save();});});
+$('all').addEventListener('click',()=>scanThen(()=>{st.bags=BAGS.map(b=>b.id);render();save();}));
+$('reset').addEventListener('click',()=>{stopTalk();st.bags=[];st.done={};st.photo=[];render();save();});
+$('mine').addEventListener('click',e=>{const b=e.target.closest('button[data-rm]');if(!b)return;const i=+b.dataset.rm;if(i<st.bags.length)st.bags.splice(i,1);else st.photo=[];render();save();});
+$('plan').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;st.done[k]=e.target.checked;save();});
+$('sz').addEventListener('click',()=>{st.xl=!st.xl;render();save();});
+
+// 소리 내어 읽기: 휴대폰에 있는 한국어 음성을 써요.
+const synth=window.speechSynthesis;
+if(!synth||typeof SpeechSynthesisUtterance==='undefined'){$('sayWarn').hidden=true;$('sayPlan').hidden=true;}
+function stopTalk(){try{synth&&synth.cancel();}catch(e){}}
+function talk(text){
+  if(!synth)return;stopTalk();
+  const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';u.rate=0.85;
+  const v=(synth.getVoices()||[]).find(v=>/^ko/i.test(v.lang));if(v)u.voice=v;
+  try{synth.speak(u);}catch(e){}
+}
+$('sayWarn').addEventListener('click',()=>{const W=warnings(meds());talk(W.length?W.map(w=>w.t+'. '+w.p).join(' '):'넣은 약이 없어요. 먼저 약봉투를 넣어 주세요.');});
+$('sayPlan').addEventListener('click',()=>{const L=meds();if(!L.length){talk('넣은 약이 없어요. 먼저 약봉투를 넣어 주세요.');return;}
+  talk(SLOTS.map(([s])=>{const m=L.filter(x=>x.t.includes(s));return m.length?s+'에는 '+m.map(x=>DRUG[x.d]?DRUG[x.d].n:x.raw).join(', ')+'을 드세요.':'';}).filter(Boolean).join(' '));});
+
+// 실제 사진 인식: 로그인한 상태에서만 Claude에게 약 이름만 읽게 하고, 안내는 확인된 목록에서만 해요.
+let samplerP=null;
+function sampler(){if(!samplerP)samplerP=(window.claude&&window.claude.use?window.claude.use('sample'):Promise.resolve(null)).catch(()=>null);return samplerP;}
+$('photo').addEventListener('change',async e=>{
+  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  const s=await sampler();let ok=false;
+  try{ok=!!(s&&(await s.limits()).images);}catch(err){ok=false;}
+  if(!ok){$('photoMsg').textContent='이 화면에서는 사진 인식을 쓸 수 없어요. 아래 샘플 약봉투로 해 보세요.';return;}
+  $('photoMsg').textContent='';$('scan').classList.add('on');
+  try{
+    const prompt='이 사진은 한국 약국 약봉투나 처방전이에요. 적힌 약의 성분명과 복용 시점만 읽어서 JSON으로 답하세요. 형식: {"drugs":[{"name":"성분명 또는 약 이름","times":["아침"|"점심"|"저녁"|"아플 때"]}]}. 읽을 수 없으면 {"drugs":[]}. 효능이나 주의사항은 쓰지 마세요.';
+    const out=await s.json(prompt,{images:[f]});
+    const list=(out&&Array.isArray(out.drugs))?out.drugs.slice(0,12):[];
+    const MAP=[[/암로디핀|amlodipine/i,'amlo'],[/심바스타틴|simvastatin/i,'simva'],[/메트포르민|metformin/i,'metf'],[/록소프로펜|loxoprofen/i,'loxo'],[/레바미피드|rebamipide/i,'reba'],[/와파린|warfarin/i,'warf'],[/이부프로펜|ibuprofen/i,'ibu']];
+    st.photo=list.map(x=>{const name=String(x.name||'').slice(0,40),hit=MAP.find(([re])=>re.test(name));const t=(Array.isArray(x.times)?x.times:[]).map(String).filter(v=>['아침','점심','저녁','아플 때'].includes(v));return {d:hit?hit[1]:'unknown:'+name,raw:name+' (확인 필요)',t:t.length?t:['아플 때'],h:'사진'};});
+    $('photoMsg').textContent=list.length?'사진에서 약 '+list.length+'개를 읽었어요. 목록에 없는 약은 약사에게 확인하세요.':'사진에서 약 이름을 읽지 못했어요. 더 밝은 곳에서 다시 찍어 보세요.';
+  }catch(err){$('photoMsg').textContent=err&&err.code==='rate_limited'?'잠시 뒤에 다시 해 보세요.':'사진을 읽지 못했어요. 샘플 약봉투로 해 보세요.';}
+  $('scan').classList.remove('on');render();save();
+});
+
+
+// 복용 시간 알람: 화면이 열려 있는 동안 1초마다 시각을 보고 울려요.
+const AL=['아침','점심','저녁'];
+let actx=null,beepT=null,ringSlot=null,ringEnd=0;
+function unlockAudio(){try{if(!actx){const A=window.AudioContext||window.webkitAudioContext;if(A)actx=new A();}if(actx&&actx.state==='suspended')actx.resume();}catch(e){}}
+function beep(){
+  if(!actx)return;
+  try{const t=actx.currentTime;[0,0.35,0.7].forEach(d=>{const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=880;g.gain.setValueAtTime(0.0001,t+d);g.gain.exponentialRampToValueAtTime(0.4,t+d+0.03);g.gain.exponentialRampToValueAtTime(0.0001,t+d+0.28);o.connect(g);g.connect(actx.destination);o.start(t+d);o.stop(t+d+0.3);});}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate([300,150,300]);}catch(e){}
+}
+addEventListener('pointerdown',unlockAudio,{once:true});
+function slotMeds(s){return meds().filter(m=>m.t.includes(s));}
+function renderAlarms(){
+  $('alarms').innerHTML=AL.map((s,i)=>'<div class="al"><b>'+s+'</b><input type="time" id="alT'+i+'" aria-label="'+s+' 알람 시각"><input type="checkbox" id="alC'+i+'" aria-label="'+s+' 알람 사용"></div>').join('');
+  AL.forEach((s,i)=>{$('alT'+i).value=st.al[s].t;$('alC'+i).checked=st.al[s].on;});
+  renderAlState();
+}
+function renderAlState(){
+  $('alOn').textContent=st.alOn?'알람 끄기':'알람 켜기';
+  const on=AL.filter(s=>st.al[s].on&&st.al[s].t);
+  const el=$('alState');el.className='alstate'+(st.alOn?' on':'');
+  el.textContent=st.alOn?(on.length?'알람이 켜져 있어요: '+on.map(s=>s+' '+st.al[s].t).join(', ')+(st.snooze?' · 다시 알림 '+new Date(st.snooze.at).toTimeString().slice(0,5):''):'켜진 시간이 없어요. 시간 옆 칸을 체크해 주세요.'):'알람이 꺼져 있어요.';
+}
+$('alarms').addEventListener('input',e=>{const m=/^alT(\d)$/.exec(e.target.id);if(!m)return;st.al[AL[+m[1]]].t=e.target.value;renderAlState();save();});
+$('alarms').addEventListener('change',e=>{const m=/^alC(\d)$/.exec(e.target.id);if(!m)return;st.al[AL[+m[1]]].on=e.target.checked;renderAlState();save();});
+$('alOn').addEventListener('click',()=>{unlockAudio();st.alOn=!st.alOn;if(!st.alOn)st.snooze=null;renderAlState();save();});
+$('alTest').addEventListener('click',()=>{unlockAudio();const s=AL.find(x=>slotMeds(x).length)||'저녁';ring(s);});
+function ring(s){
+  ringSlot=s;ringEnd=Date.now()+60000;
+  const L=slotMeds(s);
+  $('ringT').textContent=s+' 약 드실 시간이에요';
+  $('ringL').innerHTML=L.length?L.map(()=>'<li></li>').join(''):'<li></li>';
+  const items=L.length?L.map(m=>DRUG[m.d]?DRUG[m.d].n+' 1알 ('+m.h+')':m.raw):['아직 넣은 약봉투가 없어요'];
+  $('ringL').querySelectorAll('li').forEach((li,i)=>li.textContent=items[i]);
+  $('ring').hidden=false;$('ring').classList.add('shake');$('ringOk').focus();
+  beep();clearInterval(beepT);beepT=setInterval(()=>{if(Date.now()>ringEnd){stopRing();return;}beep();},2500);
+  setTimeout(()=>talk(s+' 약 드실 시간이에요. '+(L.length?L.map(m=>DRUG[m.d]?DRUG[m.d].n:m.raw).join(', ')+'을 드세요.':'')),1200);
+}
+function stopRing(){clearInterval(beepT);beepT=null;stopTalk();$('ring').hidden=true;$('ring').classList.remove('shake');}
+$('ringOk').addEventListener('click',()=>{if(ringSlot)slotMeds(ringSlot).forEach(m=>{st.done[ringSlot+'|'+m.d+'|'+m.h]=true;});stopRing();render();save();});
+$('ringLater').addEventListener('click',()=>{st.snooze={at:Date.now()+600000,s:ringSlot};stopRing();renderAlState();save();});
+$('ringOff').addEventListener('click',()=>{stopRing();});
+function dayKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+setInterval(()=>{
+  if(!st.alOn||!$('ring').hidden)return;
+  const d=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  if(st.snooze&&Date.now()>=st.snooze.at){const s=st.snooze.s;st.snooze=null;save();ring(s);return;}
+  for(const s of AL){const a=st.al[s];if(a.on&&a.t===hm){const k=dayKey()+'|'+s+'|'+a.t;if(!st.fired[k]){st.fired={[k]:true};save();ring(s);return;}}}
+},1000);
+
+function start(d){
+  if(d&&d.st)st=Object.assign(st,d.st);
+  else{try{const s=JSON.parse(localStorage.getItem('medlens')||'null');if(s){st.bags=(s.bags||[]).filter(id=>BAGS.some(b=>b.id===id));st.done=s.done||{};st.xl=!!s.xl;if(s.al)st.al=Object.assign(st.al,s.al);st.alOn=!!s.alOn;st.fired=s.fired||{};}}catch(e){}}
+  render();renderAlarms();
+}
+if(hot&&hot.snapshot)hot.snapshot(()=>({st}));
+if(hot&&hot.ready)hot.ready(start);else start((hot&&hot.data)||{});
+}
+</script>
+</body>
+</html>
